@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AgriMandi – India's Agri Marketplace</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+<!-- ════════ TOPBAR ════════ -->
+<div class="topbar">
+  <div class="tb-left">
+    <span>🌾 India's #1 Free Agri Marketplace</span>
+    <span>📞 1800-AGRIMANDI</span>
+    <span>🏆 DIPP Recognized Startup</span>
+  </div>
+  <div class="tb-right">
+    <a href="#" onclick="openModal()">Free Registration</a>
+    <a href="#">Gram Sahayak</a>
+    <a href="#">About</a>
+    <a href="#">Contact</a>
+  </div>
+</div>
+
+<!-- ════════ NAVBAR ════════ -->
+<nav class="navbar">
+  <button class="hamburger" id="hamburgerBtn" onclick="toggleDrawer()">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="nav-logo" onclick="goPage('home')">
+    <div class="logo-mark">🌾</div>
+    <div class="logo-name">Agri<span>Mandi</span></div>
+  </div>
+  <div class="nav-search">
+    <input type="text" id="navSearch" placeholder="Search vegetables, fruits, grains, farmers..." oninput="navSearchFn(this.value)"/>
+    <select id="navCatFilter">
+      <option value="">All Categories</option>
+      <option>Vegetables</option><option>Fruits</option><option>Grains</option>
+      <option>Pulses</option><option>Dry Fruits</option><option>Spices</option>
+    </select>
+    <button class="nav-search-btn" onclick="doSearch()">Search</button>
+  </div>
+  <div class="nav-actions">
+    <button class="nav-btn nav-btn-green" id="sellBtn" onclick="goPage('add-product')">+ Sell</button>
+    <button class="nav-btn nav-btn-ghost cart-ico" onclick="goPage('cart')">
+      🛒 Cart <span class="cart-dot" id="cartDot">0</span>
+    </button>
+    <button class="nav-btn nav-btn-orange" id="authBtn" onclick="openModal()">Login / Register</button>
+  </div>
+</nav>
+
+<!-- ════════ TICKER ════════ -->
+<div class="ticker">
+  <div class="ticker-track" id="tickerTrack"></div>
+</div>
+
+<!-- ════════ LIVE PRICES BAR ════════ -->
+<div class="prices-bar" id="pricesBar">
+  <div class="pb-label">🟢 LIVE</div>
+  <div class="pb-items"><div class="pb-scroll" id="pbScroll"></div></div>
+  <div class="pb-updated" id="pbUpdated">Updating...</div>
+</div>
+
+<!-- MOBILE DRAWER OVERLAY -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+
+<!-- MOBILE DRAWER -->
+<div class="mobile-drawer" id="mobileDrawer">
+  <div class="drawer-header">
+    <div class="drawer-logo">Agri<span>Mandi</span></div>
+    <button class="drawer-close" onclick="closeDrawer()">✕</button>
+  </div>
+  <div id="drawerContent"></div>
+</div>
+
+<!-- MOBILE BOTTOM NAV -->
+<div class="mobile-bottom-nav">
+  <div class="mbn-inner">
+    <div class="mbn-item" onclick="goPage('home');closeDrawer()">
+      <span class="mbn-icon">🏠</span><span class="mbn-label">Home</span>
+    </div>
+    <div class="mbn-item" onclick="goPage('products');closeDrawer()">
+      <span class="mbn-icon">🏪</span><span class="mbn-label">Shop</span>
+    </div>
+    <div class="mbn-item" onclick="goPage('bhav');closeDrawer()">
+      <span class="mbn-icon">📊</span><span class="mbn-label">Bhav</span>
+    </div>
+    <div class="mbn-item" onclick="goPage('cart');closeDrawer()">
+      <span class="mbn-icon">🛒</span><span class="mbn-label">Cart</span>
+      <span class="mbn-badge" id="mbnCartBadge" style="display:none">0</span>
+    </div>
+    <div class="mbn-item" onclick="toggleDrawer()">
+      <span class="mbn-icon">☰</span><span class="mbn-label">Menu</span>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ APP SHELL ════════ -->
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+
+    <!-- ── HOME PAGE ── -->
+    <div id="page-home" class="page active">
+      <div class="hero">
+        <div class="hero-badge">🧅 Our Maharashtra Market</div>
+        <h1>महाराष्ट्राचा <em>मोफत</em><br>शेती बाजार</h1>
+        <p class="hero-sub">Nashik च्या कांद्यापासून Ratnagiri च्या आंब्यापर्यंत — थेट शेतकऱ्यांकडून खरेदी करा.</p>
+        <div class="hero-btns">
+          <button class="hero-btn hero-btn-primary" onclick="goPage('products')">🛒 Shop now</button>
+          <button class="hero-btn hero-btn-sec" onclick="goPage('add-product')">🌾 Sell produce</button>
+          <button class="hero-btn hero-btn-sec" onclick="goPage('bhav')">📊 Mandi Bhav</button>
+        </div>
+        <div class="hero-stats">
+          <div class="h-stat"><div class="h-stat-val">3,800+</div><div class="h-stat-lbl">Maharashtra Farmers</div></div>
+          <div class="h-stat"><div class="h-stat-val">5,200+</div><div class="h-stat-lbl">Products Listed</div></div>
+          <div class="h-stat"><div class="h-stat-val">36</div><div class="h-stat-lbl">Districts Covered</div></div>
+          <div class="h-stat"><div class="h-stat-val">0%</div><div class="h-stat-lbl">Commission</div></div>
+        </div>
+      </div>
+
+      <!-- Category Cards -->
+      <div class="section-header">
+        <div><div class="section-title">Shop by Category</div><div class="section-sub">Choose what you're looking for</div></div>
+      </div>
+      <div class="cat-cards" id="homeCatCards"></div>
+
+      <!-- Latest Products -->
+      <div class="section-header">
+        <div><div class="section-title">🆕 Fresh Arrivals</div><div class="section-sub">Latest listings from farmers across India</div></div>
+        <span class="see-all" onclick="goPage('products')">View All →</span>
+      </div>
+      <div class="prod-grid" id="homeProdGrid"></div>
+
+      <!-- Rates preview -->
+      <div class="section-header" style="margin-top:28px;">
+        <div><div class="section-title">📈 Today's Mandi Rates</div><div class="section-sub">🟢 Simulated live feed · refreshes every 30s · <span style="color:var(--g2);font-weight:700;cursor:pointer;" onclick="goPage('bhav')">Connect real API →</span></div></div>
+        <span class="see-all" onclick="goPage('bhav')">Full Table →</span>
+      </div>
+      <div id="homeBhavPreview"></div>
+    </div>
+
+    <!-- ── PRODUCTS / CATEGORY PAGE ── -->
+    <div id="page-products" class="page">
+      <div id="catCompareHeader" style="display:none"></div>
+      <div class="section-header" id="prodPageHeader">
+        <div><div class="section-title" id="prodPageTitle">All Products</div><div class="section-sub" id="prodPageSub">Fresh produce from verified farmers</div></div>
+      </div>
+      <div class="prod-toolbar">
+        <input type="text" id="prodSearchInput" placeholder="🔍 Search product name, farmer, location..." oninput="renderProdGrid()"/>
+        <select id="prodStateFilter" onchange="renderProdGrid()">
+          <option value="">All States</option>
+          <option>Maharashtra</option><option>Punjab</option><option>UP</option>
+          <option>Karnataka</option><option>Tamil Nadu</option><option>Haryana</option>
+          <option>Gujarat</option><option>MP</option><option>Uttarakhand</option>
+        </select>
+        <select id="prodSortFilter" onchange="renderProdGrid()">
+          <option value="">Sort: Default</option>
+          <option value="priceasc">Price ↑</option>
+          <option value="pricedesc">Price ↓</option>
+          <option value="name">Name A-Z</option>
+          <option value="newest">Newest First</option>
+        </select>
+        <span class="result-count" id="prodResultCount"></span>
+      </div>
+      <div class="prod-grid" id="prodGrid"></div>
+    </div>
+
+    <!-- ── PRODUCT DETAIL ── -->
+    <div id="page-product-detail" class="page">
+      <div id="productDetailContent"></div>
+    </div>
+
+    <!-- ── SEARCH RESULTS (multiple farmers) ── -->
+    <div id="page-search-results" class="page">
+      <div id="searchResultsContent"></div>
+    </div>
+
+    <!-- ── ADD PRODUCT ── -->
+    <div id="page-add-product" class="page">
+      <div class="section-header" style="margin-bottom:22px;">
+        <div><div class="section-title">🌾 List Your Produce</div><div class="section-sub">Add your agri product — free, no commission</div></div>
+      </div>
+      <div class="add-prod-layout">
+        <div class="form-card">
+          <h2>Add New Product</h2>
+          <p>Your listing goes live immediately after review (usually within 2 hours).</p>
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">Product Name <span>*</span></label><input class="form-input" id="ap_name" placeholder="e.g. Fresh Tomatoes"/></div>
+            <div class="form-group"><label class="form-label">Category <span>*</span></label>
+              <select class="form-select" id="ap_cat">
+                <option>Vegetables</option><option>Fruits</option><option>Grains</option>
+                <option>Pulses</option><option>Dry Fruits</option><option>Spices</option><option>Rice</option><option>Organic</option><option>Other</option>
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">Price per kg (₹) <span>*</span></label><input class="form-input" id="ap_price" type="number" placeholder="e.g. 28"/></div>
+            <div class="form-group"><label class="form-label">Available Quantity (kg) <span>*</span></label><input class="form-input" id="ap_qty" type="number" placeholder="e.g. 500"/></div>
+            <div class="form-group"><label class="form-label">Minimum Order (kg)</label><input class="form-input" id="ap_minorder" type="number" placeholder="e.g. 10"/></div>
+            <div class="form-group"><label class="form-label">Grade / Quality</label>
+              <select class="form-select" id="ap_grade">
+                <option>A-Grade (Premium)</option><option>B-Grade (Standard)</option><option>C-Grade (Economy)</option><option>Export Quality</option>
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">State <span>*</span></label>
+              <select class="form-select" id="ap_state">
+                <option>Maharashtra</option><option>Punjab</option><option>Uttar Pradesh</option><option>Karnataka</option><option>Tamil Nadu</option><option>Haryana</option><option>Gujarat</option><option>Madhya Pradesh</option><option>Uttarakhand</option><option>Andhra Pradesh</option>
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">District / Mandi <span>*</span></label><input class="form-input" id="ap_district" placeholder="e.g. Nashik"/></div>
+            <div class="form-group"><label class="form-label">Harvest Date</label><input class="form-input" id="ap_harvest" type="date"/></div>
+            <div class="form-group"><label class="form-label">Delivery Options</label>
+              <select class="form-select" id="ap_delivery">
+                <option>I can deliver</option><option>Pickup only</option><option>Negotiable</option>
+              </select>
+            </div>
+            <div class="form-group full"><label class="form-label">Description</label><textarea class="form-textarea" id="ap_desc" placeholder="Quality details, harvest info, certifications (organic, natural), packaging, etc."></textarea></div>
+            <div class="form-group full"><label class="form-label">Is this product Organic?</label>
+              <select class="form-select" id="ap_organic">
+                <option value="no">No</option><option value="yes">Yes – Certified Organic</option><option value="natural">Natural (no chemicals)</option>
+              </select>
+            </div>
+          </div>
+          <button class="form-submit" onclick="submitProduct()">✅ List Product — It's Free!</button>
+        </div>
+        <div>
+          <div class="info-card" style="margin-bottom:14px;">
+            <h3>📋 How It Works</h3>
+            <div class="info-step"><div class="step-num">1</div><div class="step-body"><strong>Fill & Submit</strong><br>Fill this form with your produce details.</div></div>
+            <div class="info-step"><div class="step-num">2</div><div class="step-body"><strong>Go Live</strong><br>Your listing appears on the marketplace immediately.</div></div>
+            <div class="info-step"><div class="step-num">3</div><div class="step-body"><strong>Buyers Contact</strong><br>You receive order notifications on your dashboard.</div></div>
+            <div class="info-step"><div class="step-num">4</div><div class="step-body"><strong>Confirm & Ship</strong><br>Confirm the order and arrange delivery/pickup.</div></div>
+          </div>
+          <div class="info-card">
+            <h3>✅ Benefits</h3>
+            <div class="info-step"><div class="step-body">• Zero commission, always free</div></div>
+            <div class="info-step"><div class="step-body">• Reach buyers across 28 states</div></div>
+            <div class="info-step"><div class="step-body">• Instant order notifications</div></div>
+            <div class="info-step"><div class="step-body">• Direct payment from buyer</div></div>
+            <div class="info-step"><div class="step-body">• Gram Sahayak support</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CART ── -->
+    <div id="page-cart" class="page">
+      <div class="section-header" style="margin-bottom:20px;">
+        <div><div class="section-title">🛒 My Cart</div><div class="section-sub" id="cartSubtitle">0 items</div></div>
+        <span class="see-all" onclick="goPage('products')">← Continue Shopping</span>
+      </div>
+      <div id="cartContent"></div>
+    </div>
+
+    <!-- ── ORDERS ── -->
+    <div id="page-orders" class="page">
+      <div class="section-header" style="margin-bottom:20px;">
+        <div><div class="section-title">📦 My Orders</div><div class="section-sub">Track your purchases</div></div>
+      </div>
+      <div id="ordersContent"></div>
+    </div>
+
+    <!-- ── SELLER ORDERS (notifications) ── -->
+    <div id="page-seller-orders" class="page">
+      <div class="section-header" style="margin-bottom:20px;">
+        <div><div class="section-title">📬 Incoming Orders</div><div class="section-sub">Orders for your products</div></div>
+      </div>
+      <div id="sellerOrdersContent"></div>
+    </div>
+
+    <!-- ── MY PRODUCTS ── -->
+    <div id="page-my-products" class="page">
+      <div class="section-header" style="margin-bottom:20px;">
+        <div><div class="section-title">🌾 My Products</div><div class="section-sub">Products you've listed</div></div>
+        <button class="nav-btn nav-btn-green" onclick="goPage('add-product')">+ Add New</button>
+      </div>
+      <div class="prod-grid" id="myProductsGrid"></div>
+    </div>
+
+    <!-- ── NOTIFICATIONS ── -->
+    <div id="page-notifications" class="page">
+      <div class="section-header" style="margin-bottom:20px;">
+        <div><div class="section-title">🔔 Notifications</div><div class="section-sub" id="notifSubtitle"></div></div>
+        <span class="see-all" onclick="markAllRead()">Mark all read</span>
+      </div>
+      <div class="notif-list" id="notifList"></div>
+    </div>
+
+    <!-- ── MANDI BHAV ── -->
+    <div id="page-bhav" class="page">
+      <div class="bhav-header-card">
+        <div class="bhc-icon">📊</div>
+        <div style="flex:1;">
+          <div class="bhc-title">Daily Mandi Bhav</div>
+          <div class="bhc-sub">Prices auto-refresh every 30 seconds · Click any row for details</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:.72rem;color:rgba(255,255,255,.6);margin-bottom:4px;">Last refreshed</div>
+          <div id="bhavLastUpdated" style="font-size:.82rem;color:#4ade80;font-weight:700;">—</div>
+        </div>
+      </div>
+      <div style="background:#fef9c3;border:1px solid #fde68a;border-radius:var(--r);padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px;">
+        <span style="font-size:1.2rem;">💡</span>
+        <div>
+          <div style="font-size:.82rem;font-weight:700;color:#92400e;">How are prices updated?</div>
+          <div style="font-size:.76rem;color:#78350f;line-height:1.5;margin-top:2px;">Prices currently simulate live fluctuations every 30 seconds. To connect <strong>real government mandi data</strong>, integrate the <strong>data.gov.in Agmarknet API</strong> (free) — endpoint: <code style="background:#fef3c7;padding:1px 5px;border-radius:4px;">https://api.data.gov.in/resource/9ef84268...</code> — or use <strong>Agmarknet.gov.in</strong> for official daily rates.</div>
+        </div>
+      </div>
+      <div class="prod-toolbar" style="margin-bottom:16px;">
+        <input type="text" id="bhavSearch" placeholder="Search commodity..." oninput="renderBhav()"/>
+        <select id="bhavCatFilter" onchange="renderBhav()"><option value="">All Categories</option><option>Vegetable</option><option>Fruit</option><option>Grain</option><option>Pulse</option><option>Spice</option></select>
+        <select id="bhavMandiFilter" onchange="renderBhav()"><option value="">All Mandis</option><option>Nashik</option><option>Pune</option><option>Nagpur</option><option>Aurangabad</option><option>Kolhapur</option><option>Solapur</option><option>Sangli</option><option>Satara</option><option>Jalgaon</option><option>Ahmednagar</option><option>Latur</option><option>Nanded</option><option>Ratnagiri</option><option>Amravati</option><option>Akola</option><option>Azadpur</option><option>Amritsar</option><option>Indore</option><option>Bengaluru</option><option>Hubli</option><option>Surat</option><option>Hisar</option><option>Gulbarga</option><option>Mangaluru</option></select>
+      </div>
+      <div class="bhav-wrap"><div class="bhav-table-scroll"><table class="bhav-table"><thead><tr><th>Commodity</th><th>Category</th><th>Mandi</th><th>Min &#8377;/q</th><th>Max &#8377;/q</th><th>Modal &#8377;/q</th><th>Change</th></tr></thead><tbody id="bhavBody"></tbody></table></div></div>
+      <div class="bhav-cards" id="bhavCards"></div>
+    </div>
+
+    <!-- ── PROFILE ── -->
+    <div id="page-profile" class="page">
+      <div id="profileContent"></div>
+    </div>
+
+    <!-- ── WISHLIST ── -->
+    <div id="page-wishlist" class="page">
+      <div class="section-header" style="margin-bottom:20px;">
+        <div><div class="section-title">❤️ My Wishlist</div><div class="section-sub">Saved products</div></div>
+      </div>
+      <div class="prod-grid" id="wishlistGrid"></div>
+    </div>
+
+  </div><!-- /main-content -->
+</div><!-- /app-shell -->
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="authModal" style="display:none;" onclick="closeModalOutside(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-logo"><span>Agri<em>Mandi</em></span></div>
+    <div class="modal-tabs">
+      <button class="modal-tab active" onclick="switchTab('login',this)">Login</button>
+      <button class="modal-tab" onclick="switchTab('register',this)">Register</button>
+    </div>
+    <div id="loginForm">
+      <div class="modal-title">Welcome Back! 👋</div>
+      <div class="modal-sub" style="margin-bottom:16px;">Login to your AgriMandi account</div>
+      <div class="modal-form">
+        <div class="modal-input-group"><label class="modal-label">Phone / Email</label><input class="modal-input" id="loginPhone" placeholder="+91 98765 43210"/></div>
+        <div class="modal-input-group"><label class="modal-label">Password</label><input class="modal-input" id="loginPass" type="password" placeholder="Your password"/></div>
+        <button class="modal-submit" onclick="doLogin()">🔐 Login to AgriMandi</button>
+      </div>
+      <div class="modal-switch" style="margin-top:12px;">Don't have an account? <a onclick="switchTab('register',null)">Register Free</a></div>
+    </div>
+    <div id="registerForm" style="display:none">
+      <div class="modal-title" style="font-size:.95rem;">Join AgriMandi Free!</div>
+      <div class="modal-sub" style="margin-bottom:14px;">Create your account in 30 seconds</div>
+      <div class="modal-form">
+        <div class="modal-input-group"><label class="modal-label">Full Name</label><input class="modal-input" id="regName" placeholder="e.g. Ramesh Patil"/></div>
+        <div class="modal-input-group"><label class="modal-label">Phone Number</label><input class="modal-input" id="regPhone" placeholder="+91 98765 43210"/></div>
+        <div class="modal-input-group"><label class="modal-label">State</label>
+          <select class="modal-input" id="regState"><option>Maharashtra</option><option>Punjab</option><option>UP</option><option>Karnataka</option><option>Tamil Nadu</option><option>Gujarat</option><option>Haryana</option><option>MP</option></select>
+        </div>
+        <div class="modal-input-group"><label class="modal-label">I am a...</label>
+          <div class="modal-role">
+            <div class="role-option active" id="role-farmer" onclick="selectRole('farmer')"><span class="ro-emoji">👨‍🌾</span><span class="ro-name">Farmer</span></div>
+            <div class="role-option" id="role-buyer" onclick="selectRole('buyer')"><span class="ro-emoji">🏪</span><span class="ro-name">Buyer / Retailer</span></div>
+          </div>
+        </div>
+        <div class="modal-input-group"><label class="modal-label">Password</label><input class="modal-input" id="regPass" type="password" placeholder="Min 6 characters"/></div>
+        <button class="modal-submit" onclick="doRegister()">✅ Create Free Account</button>
+      </div>
+      <div class="modal-switch" style="margin-top:12px;">Already have an account? <a onclick="switchTab('login',null)">Login</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="checkoutModal" style="display:none;" onclick="closeCheckoutOutside(event)">
+  <div class="modal-box" style="width:520px;" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeCheckout()">✕</button>
+    <div class="modal-title" style="text-align:left;font-size:1.1rem;margin-bottom:4px;">📦 Complete Your Order</div>
+    <div class="modal-sub" style="text-align:left;margin-bottom:0;">Fill in delivery details</div>
+    <div class="checkout-form">
+      <div class="modal-input-group"><label class="modal-label">Full Name</label><input class="modal-input" id="co_name" placeholder="Delivery name"/></div>
+      <div class="modal-input-group"><label class="modal-label">Phone</label><input class="modal-input" id="co_phone" placeholder="+91 ..."/></div>
+      <div class="modal-input-group" style="grid-column:1/-1"><label class="modal-label">Full Address</label><input class="modal-input" id="co_addr" placeholder="House no, street, area..."/></div>
+      <div class="modal-input-group"><label class="modal-label">City</label><input class="modal-input" id="co_city" placeholder="City"/></div>
+      <div class="modal-input-group"><label class="modal-label">PIN Code</label><input class="modal-input" id="co_pin" placeholder="400001"/></div>
+      <div class="modal-input-group" style="grid-column:1/-1"><label class="modal-label">Payment Mode</label>
+        <select class="modal-input" id="co_payment">
+          <option>Cash on Delivery</option><option>UPI (pay on app)</option><option>Bank Transfer</option>
+        </select>
+      </div>
+    </div>
+    <button class="modal-submit" style="width:100%;margin-top:16px;" onclick="confirmOrder()">✅ Place Order</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script src="script.js" defer></script>
+<script src="api.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
