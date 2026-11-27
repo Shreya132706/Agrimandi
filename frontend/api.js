@@ -1,18 +1,36 @@
+// ═══════════════════════════════════════════════════
+//  AgriMandi — API Layer (api.js)
+//  Fixed: storage keys, login email format, sync routes
+// ═══════════════════════════════════════════════════
+
 const BASE_URL = 'http://localhost:5000/api';
 
-const getToken = () => localStorage.getItem('token');
-const getUser  = () => JSON.parse(localStorage.getItem('user') || 'null');
+// ── STORAGE HELPERS (unified keys) ───────────────────
+const getToken = () => localStorage.getItem('am_token') || '';
+const getUser  = () => JSON.parse(localStorage.getItem('am_user') || 'null');
 
 // ── AUTH ──────────────────────────────────────────────
-async function registerUser(name, email, phone, password, role) {
+async function registerUser(name, emailIgnored, phone, password, role) {
   try {
-    const res = await fetch(`${BASE_URL}/auth/register`, {
-      method: 'POST',
+    // Always derive email from phone — consistent format
+    const email = `${phone}@agrimandi.in`;
+
+    const res  = await fetch(`${BASE_URL}/auth/register`, {
+      method:  'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, phone, password, role })
+      body:    JSON.stringify({ name, email, phone, password, role })
     });
     const data = await res.json();
-    console.log('Register response:', data); // shows in console
+    console.log('Register response:', data);
+
+    if (data.success || data.token) {
+      // Save with unified keys
+      localStorage.setItem('am_token', data.token);
+      localStorage.setItem('am_user',  JSON.stringify(data.user));
+      // Sync to script.js globals
+      if (typeof authToken   !== 'undefined') authToken   = data.token;
+      if (typeof currentUser !== 'undefined') currentUser = data.user;
+    }
     return data;
   } catch (err) {
     console.error('Register error:', err);
@@ -20,18 +38,28 @@ async function registerUser(name, email, phone, password, role) {
   }
 }
 
-async function loginUser(email, password) {
+async function loginUser(phoneOrEmail, password) {
   try {
-    const res = await fetch(`${BASE_URL}/auth/login`, {
-      method: 'POST',
+    // Accept phone number OR email — convert phone to email format
+    const email = phoneOrEmail.includes('@')
+      ? phoneOrEmail
+      : `${phoneOrEmail}@agrimandi.in`;
+
+    const res  = await fetch(`${BASE_URL}/auth/login`, {
+      method:  'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password })
+      body:    JSON.stringify({ email, password })
     });
     const data = await res.json();
     console.log('Login response:', data);
-    if (data.success) {
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('user', JSON.stringify(data.user));
+
+    if (data.success || data.token) {
+      // Save with unified keys
+      localStorage.setItem('am_token', data.token);
+      localStorage.setItem('am_user',  JSON.stringify(data.user));
+      // Sync to script.js globals
+      if (typeof authToken   !== 'undefined') authToken   = data.token;
+      if (typeof currentUser !== 'undefined') currentUser = data.user;
     }
     return data;
   } catch (err) {
@@ -41,14 +69,15 @@ async function loginUser(email, password) {
 }
 
 function logoutUser() {
-  localStorage.removeItem('token');
-  localStorage.removeItem('user');
-  window.location.href = 'index.html';
+  localStorage.removeItem('am_token');
+  localStorage.removeItem('am_user');
+  // Sync to script.js globals
+  if (typeof authToken   !== 'undefined') authToken   = '';
+  if (typeof currentUser !== 'undefined') currentUser = null;
 }
 
 function getUser2() {
-  const user = localStorage.getItem('user');
-  return user ? JSON.parse(user) : null;
+  return JSON.parse(localStorage.getItem('am_user') || 'null');
 }
 
 // ── PRODUCTS ──────────────────────────────────────────
@@ -83,9 +112,9 @@ async function getProduct(id) {
 async function createProduct(data) {
   try {
     const res = await fetch(`${BASE_URL}/products`, {
-      method: 'POST',
+      method:  'POST',
       headers: {
-        'Content-Type': 'application/json',
+        'Content-Type':  'application/json',
         'Authorization': `Bearer ${getToken()}`
       },
       body: JSON.stringify(data)
@@ -111,9 +140,9 @@ async function getCart() {
 async function addToCart(productId, quantity = 1) {
   try {
     const res = await fetch(`${BASE_URL}/cart/add`, {
-      method: 'POST',
+      method:  'POST',
       headers: {
-        'Content-Type': 'application/json',
+        'Content-Type':  'application/json',
         'Authorization': `Bearer ${getToken()}`
       },
       body: JSON.stringify({ productId, quantity })
@@ -127,7 +156,7 @@ async function addToCart(productId, quantity = 1) {
 async function removeFromCart(productId) {
   try {
     const res = await fetch(`${BASE_URL}/cart/${productId}`, {
-      method: 'DELETE',
+      method:  'DELETE',
       headers: { 'Authorization': `Bearer ${getToken()}` }
     });
     return res.json();
@@ -139,7 +168,7 @@ async function removeFromCart(productId) {
 async function clearCart() {
   try {
     const res = await fetch(`${BASE_URL}/cart/clear`, {
-      method: 'DELETE',
+      method:  'DELETE',
       headers: { 'Authorization': `Bearer ${getToken()}` }
     });
     return res.json();
@@ -152,9 +181,9 @@ async function clearCart() {
 async function placeOrder(orderData) {
   try {
     const res = await fetch(`${BASE_URL}/orders`, {
-      method: 'POST',
+      method:  'POST',
       headers: {
-        'Content-Type': 'application/json',
+        'Content-Type':  'application/json',
         'Authorization': `Bearer ${getToken()}`
       },
       body: JSON.stringify(orderData)
@@ -179,9 +208,9 @@ async function getMyOrders() {
 async function cancelOrder(orderId, reason) {
   try {
     const res = await fetch(`${BASE_URL}/orders/${orderId}/cancel`, {
-      method: 'PUT',
+      method:  'PUT',
       headers: {
-        'Content-Type': 'application/json',
+        'Content-Type':  'application/json',
         'Authorization': `Bearer ${getToken()}`
       },
       body: JSON.stringify({ reason })

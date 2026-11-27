@@ -78,6 +78,7 @@ exports.getProduct = async (req, res, next) => {
 // @access  Private/Farmer
 exports.createProduct = async (req, res, next) => {
   try {
+    req.body.seller_id = req.user.id;
     req.body.farmer = req.user.id;
     const product = await Product.create(req.body);
     res.status(201).json({ success: true, product });
@@ -94,7 +95,8 @@ exports.updateProduct = async (req, res, next) => {
     let product = await Product.findById(req.params.id);
     if (!product) return res.status(404).json({ success: false, message: 'Product not found' });
 
-    if (product.farmer.toString() !== req.user.id && req.user.role !== 'admin')
+    const ownerId = (product.seller_id || product.farmer)?.toString();
+    if (ownerId !== req.user.id && req.user.role !== 'admin')
       return res.status(403).json({ success: false, message: 'Not authorized' });
 
     product = await Product.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
@@ -112,7 +114,8 @@ exports.deleteProduct = async (req, res, next) => {
     const product = await Product.findById(req.params.id);
     if (!product) return res.status(404).json({ success: false, message: 'Product not found' });
 
-    if (product.farmer.toString() !== req.user.id && req.user.role !== 'admin')
+    const ownerId = (product.seller_id || product.farmer)?.toString();
+    if (ownerId !== req.user.id && req.user.role !== 'admin')
       return res.status(403).json({ success: false, message: 'Not authorized' });
 
     await product.deleteOne();
@@ -127,7 +130,7 @@ exports.deleteProduct = async (req, res, next) => {
 // @access  Private/Farmer
 exports.getMyProducts = async (req, res, next) => {
   try {
-    const products = await Product.find({ farmer: req.user.id }).sort({ createdAt: -1 });
+    const products = await Product.find({ seller_id: req.user.id }).sort({ createdAt: -1 });
     res.status(200).json({ success: true, count: products.length, products });
   } catch (err) {
     next(err);

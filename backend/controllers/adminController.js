@@ -7,11 +7,12 @@ const Order = require('../models/Order');
 // @access  Private/Admin
 exports.getDashboard = async (req, res, next) => {
   try {
-    const [totalUsers, totalFarmers, totalBuyers, totalProducts, totalOrders, recentOrders] =
+    const [totalUsers, totalSellers, totalCustomers, pendingSellers, totalProducts, totalOrders, recentOrders] =
       await Promise.all([
         User.countDocuments(),
-        User.countDocuments({ role: 'farmer' }),
-        User.countDocuments({ role: 'buyer' }),
+        User.countDocuments({ role: 'seller' }),
+        User.countDocuments({ role: 'customer' }),
+        User.countDocuments({ role: 'seller', seller_status: 'pending' }),
         Product.countDocuments({ status: 'active' }),
         Order.countDocuments(),
         Order.find().sort({ createdAt: -1 }).limit(5).populate('buyer', 'name'),
@@ -26,8 +27,9 @@ exports.getDashboard = async (req, res, next) => {
       success: true,
       stats: {
         totalUsers,
-        totalFarmers,
-        totalBuyers,
+        totalSellers,
+        totalCustomers,
+        pendingSellers,
         totalProducts,
         totalOrders,
         totalRevenue: revenue[0]?.total || 0,
@@ -44,9 +46,10 @@ exports.getDashboard = async (req, res, next) => {
 // @access  Private/Admin
 exports.getAllUsers = async (req, res, next) => {
   try {
-    const { role, page = 1, limit = 20, search } = req.query;
+    const { role, seller_status, page = 1, limit = 20, search } = req.query;
     const query = {};
-    if (role) query.role = role;
+    if (role) query.role = role === 'farmer' ? 'seller' : role === 'buyer' ? 'customer' : role;
+    if (seller_status) query.seller_status = seller_status;
     if (search) query.$or = [{ name: new RegExp(search, 'i') }, { email: new RegExp(search, 'i') }];
 
     const users = await User.find(query)
@@ -66,10 +69,13 @@ exports.getAllUsers = async (req, res, next) => {
 // @access  Private/Admin
 exports.updateUser = async (req, res, next) => {
   try {
-    const { isVerified, isActive } = req.body;
+    const { isVerified, isActive, seller_status, role } = req.body;
+    const updates = { isVerified, isActive, seller_status };
+    if (role) updates.role = role === 'farmer' ? 'seller' : role === 'buyer' ? 'customer' : role;
+    Object.keys(updates).forEach((k) => updates[k] === undefined && delete updates[k]);
     const user = await User.findByIdAndUpdate(
       req.params.id,
-      { isVerified, isActive },
+      updates,
       { new: true }
     );
     if (!user) return res.status(404).json({ success: false, message: 'User not found' });
@@ -91,6 +97,56 @@ exports.featureProduct = async (req, res, next) => {
     );
     if (!product) return res.status(404).json({ success: false, message: 'Product not found' });
     res.status(200).json({ success: true, product });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// @desc    Approve/reject seller
+// @route   PUT /api/admin/sellers/:id/status
+// @access  Private/Admin
+exports.updateSellerStatus = async (req, res, next) => {
+  try {
+    const { seller_status } = req.body;
+    if (!['approved', 'rejected', 'pending'].includes(seller_status)) {
+      return res.status(400).json({ success: false, message: 'Invalid seller status' });
+    }
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+    if (user.role !== 'seller') {
+      return res.status(400).json({ success: false, message: 'User is not a seller' });
+    }
+    user.seller_status = seller_status;
+    await user.save();
+    res.status(200).json({ success: true, user });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// @desc    Delete user
+// @route   DELETE /api/admin/users/:id
+// @access  Private/Admin
+exports.deleteUser = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+    await user.deleteOne();
+    res.status(200).json({ success: true, message: 'User deleted' });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// @desc    Delete product
+// @route   DELETE /api/admin/products/:id
+// @access  Private/Admin
+exports.deleteProduct = async (req, res, next) => {
+  try {
+    const product = await Product.findById(req.params.id);
+    if (!product) return res.status(404).json({ success: false, message: 'Product not found' });
+    await product.deleteOne();
+    res.status(200).json({ success: true, message: 'Product deleted' });
   } catch (err) {
     next(err);
   }

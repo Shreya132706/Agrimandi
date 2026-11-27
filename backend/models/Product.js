@@ -2,10 +2,14 @@ const mongoose = require('mongoose');
 
 const ProductSchema = new mongoose.Schema(
   {
-    farmer: {
+    seller_id: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       required: true,
+    },
+    farmer: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
     },
     name: {
       type: String,
@@ -92,5 +96,11 @@ const ProductSchema = new mongoose.Schema(
 ProductSchema.index({ name: 'text', description: 'text', category: 'text' });
 ProductSchema.index({ 'location.state': 1, 'location.district': 1 });
 ProductSchema.index({ category: 1, status: 1 });
+
+ProductSchema.pre('validate', function (next) {
+  if (!this.seller_id && this.farmer) this.seller_id = this.farmer;
+  if (!this.farmer && this.seller_id) this.farmer = this.seller_id;
+  next();
+});
 
 module.exports = mongoose.model('Product', ProductSchema);

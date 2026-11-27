@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard</title>
+  <style>
+    body { font-family: Inter, Roboto, Arial, sans-serif; margin:0; background:#f8fafc; }
+    .top { display:flex; justify-content:space-between; align-items:center; padding:14px 18px; background:#0f172a; color:#fff; }
+    .wrap { max-width:1050px; margin:16px auto; padding:0 14px; }
+    .card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:14px; margin-bottom:12px; }
+    table { width:100%; border-collapse: collapse; font-size:.9rem; }
+    th, td { border-bottom:1px solid #f1f5f9; padding:8px; text-align:left; }
+    button { border:none; border-radius:8px; padding:7px 10px; cursor:pointer; font-weight:600; }
+    .ok { background:#166534; color:#fff; } .warn { background:#b45309; color:#fff; } .danger { background:#b91c1c; color:#fff; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <strong>Admin Dashboard</strong>
+    <button onclick="logout()">Logout</button>
+  </div>
+  <div class="wrap">
+    <div class="card"><h3>Users</h3><div id="users">Loading...</div></div>
+    <div class="card"><h3>Products</h3><div id="products">Loading...</div></div>
+  </div>
+  <script src="rbac.js"></script>
+  <script>
+    requireRole('admin');
+
+    async function loadUsers() {
+      const res = await fetch(`${API_BASE}/admin/users`, { headers: authHeaders() });
+      const data = await res.json();
+      if (!data.success) return document.getElementById('users').textContent = data.message || 'Failed';
+      document.getElementById('users').innerHTML = `<table>
+        <tr><th>Name</th><th>Email</th><th>Role</th><th>Seller Status</th><th>Action</th></tr>
+        ${data.users.map(u => `<tr>
+          <td>${u.name}</td><td>${u.email}</td><td>${u.role}</td><td>${u.seller_status || '-'}</td>
+          <td>
+            ${u.role === 'seller' ? `<button class="ok" onclick="sellerStatus('${u._id}','approved')">Approve</button>
+            <button class="warn" onclick="sellerStatus('${u._id}','rejected')">Reject</button>` : ''}
+            <button class="danger" onclick="delUser('${u._id}')">Delete</button>
+          </td>
+        </tr>`).join('')}
+      </table>`;
+    }
+
+    async function loadProducts() {
+      const res = await fetch(`${API_BASE}/products`);
+      const data = await res.json();
+      if (!data.success) return document.getElementById('products').textContent = 'Failed';
+      document.getElementById('products').innerHTML = `<table>
+        <tr><th>Name</th><th>Price</th><th>Seller</th><th>Action</th></tr>
+        ${data.products.map(p => `<tr>
+          <td>${p.name}</td><td>${p.pricePerUnit}</td><td>${p.seller_id || p.farmer || '-'}</td>
+          <td><button class="danger" onclick="delProduct('${p._id}')">Delete</button></td>
+        </tr>`).join('')}
+      </table>`;
+    }
+
+    async function sellerStatus(id, status) {
+      await fetch(`${API_BASE}/admin/sellers/${id}/status`, {
+        method:'PUT', headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ seller_status: status })
+      });
+      loadUsers();
+    }
+    async function delUser(id) {
+      await fetch(`${API_BASE}/admin/users/${id}`, { method:'DELETE', headers: authHeaders() });
+      loadUsers();
+    }
+    async function delProduct(id) {
+      await fetch(`${API_BASE}/admin/products/${id}`, { method:'DELETE', headers: authHeaders() });
+      loadProducts();
+    }
+    loadUsers(); loadProducts();
+  </script>
+</body>
+</html>

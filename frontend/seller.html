@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seller Dashboard</title>
+  <style>
+    body { font-family: Inter, Roboto, Arial, sans-serif; margin:0; background:#f8fafc; }
+    .top { display:flex; justify-content:space-between; align-items:center; padding:14px 18px; background:#14532d; color:#fff; }
+    .wrap { max-width:1050px; margin:16px auto; padding:0 14px; }
+    .card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:14px; margin-bottom:12px; }
+    input { padding:8px; border:1px solid #cbd5e1; border-radius:8px; margin-right:8px; }
+    button { border:none; border-radius:8px; padding:8px 10px; cursor:pointer; font-weight:600; }
+    .ok { background:#166534; color:#fff; } .danger { background:#b91c1c; color:#fff; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <strong>Seller Dashboard</strong>
+    <button onclick="logout()">Logout</button>
+  </div>
+  <div class="wrap">
+    <div class="card">
+      <h3>Add Product</h3>
+      <input id="name" placeholder="Name" />
+      <input id="price" type="number" placeholder="Price" />
+      <input id="qty" type="number" placeholder="Qty" />
+      <button class="ok" onclick="addProduct()">Add</button>
+      <div id="msg"></div>
+    </div>
+    <div class="card"><h3>My Products</h3><div id="myProducts">Loading...</div></div>
+    <div class="card"><h3>Orders for My Products</h3><div id="orders">Loading...</div></div>
+  </div>
+  <script src="rbac.js"></script>
+  <script>
+    const user = requireRole('seller');
+    if (user && user.seller_status && user.seller_status !== 'approved') {
+      document.body.innerHTML = `<div style="padding:24px;font-family:Inter">Seller status is <b>${user.seller_status}</b>. Wait for admin approval.</div>`;
+    }
+    async function loadMyProducts() {
+      const res = await fetch(`${API_BASE}/products/my-listings`, { headers: authHeaders() });
+      const data = await res.json();
+      const host = document.getElementById('myProducts');
+      if (!data.success) return host.textContent = data.message || 'Failed';
+      host.innerHTML = data.products.map(p => `<div style="padding:8px 0;border-bottom:1px solid #f1f5f9;">
+        <b>${p.name}</b> - ₹${p.pricePerUnit} (${p.stockQuantity})
+        <button class="danger" onclick="delProduct('${p._id}')">Delete</button>
+      </div>`).join('') || 'No products';
+    }
+    async function addProduct() {
+      const payload = {
+        name: document.getElementById('name').value.trim(),
+        category: 'vegetables',
+        pricePerUnit: Number(document.getElementById('price').value),
+        stockQuantity: Number(document.getElementById('qty').value),
+        unit: 'kg',
+        location: { state: 'Maharashtra', district: 'Nashik' }
+      };
+      const res = await fetch(`${API_BASE}/products`, {
+        method:'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      document.getElementById('msg').textContent = data.success ? 'Product added' : (data.message || 'Failed');
+      if (data.success) loadMyProducts();
+    }
+    async function delProduct(id) {
+      await fetch(`${API_BASE}/products/${id}`, { method:'DELETE', headers: authHeaders() });
+      loadMyProducts();
+    }
+    async function loadOrders() {
+      const res = await fetch(`${API_BASE}/orders/farmer-orders`, { headers: authHeaders() });
+      const data = await res.json();
+      document.getElementById('orders').innerHTML = data.success
+        ? (data.orders.map(o => `<div style="padding:8px 0;border-bottom:1px solid #f1f5f9;">
+            ${o.orderNumber || o._id} - ${o.status} - ₹${o.totalAmount}
+          </div>`).join('') || 'No orders')
+        : (data.message || 'Failed');
+    }
+    loadMyProducts(); loadOrders();
+  </script>
+</body>
+</html>

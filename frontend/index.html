@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>AgriMandi – India's Agri Marketplace</title>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="styles.css"/>
 </head>
 <body>
@@ -50,11 +50,6 @@
     <button class="nav-btn nav-btn-orange" id="authBtn" onclick="openModal()">Login / Register</button>
   </div>
 </nav>
-
-<!-- ════════ TICKER ════════ -->
-<div class="ticker">
-  <div class="ticker-track" id="tickerTrack"></div>
-</div>
 
 <!-- ════════ LIVE PRICES BAR ════════ -->
 <div class="prices-bar" id="pricesBar">
@@ -108,10 +103,78 @@
 
     <!-- ── HOME PAGE ── -->
     <div id="page-home" class="page active">
+      <!-- ── HERO CAROUSEL ── -->
+<div class="carousel-wrap" id="heroCarousel">
+  <div class="carousel-track" id="carouselTrack">
+
+    <!-- Slide 1 -->
+    <div class="carousel-slide" onclick="filterByCat('Fruits',null)">
+      <img src="https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=1200" alt="Fresh Fruits"/>
+      <div class="carousel-content">
+        <div class="carousel-tag">🍎 Season Special</div>
+        <div class="carousel-title">Fresh Fruits<br/>Direct from Farmers</div>
+        <div class="carousel-sub">Alphonso Mango · Nagpur Orange · Nashik Grapes</div>
+        <button class="carousel-btn">Shop Fruits →</button>
+      </div>
+    </div>
+
+    <!-- Slide 2 -->
+    <div class="carousel-slide" onclick="filterByCat('Vegetables',null)">
+      <img src="https://images.unsplash.com/photo-1566385101042-1a0aa0c1268c?w=1200" alt="Fresh Vegetables"/>
+      <div class="carousel-content">
+        <div class="carousel-tag">🥦 Farm Fresh</div>
+        <div class="carousel-title">Daily Fresh<br/>Vegetables</div>
+        <div class="carousel-sub">Tomatoes · Onions · Potatoes · Leafy Greens</div>
+        <button class="carousel-btn">Shop Vegetables →</button>
+      </div>
+    </div>
+
+    <!-- Slide 3 -->
+    <div class="carousel-slide" onclick="filterByCat('Grains',null)">
+      <img src="https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=1200" alt="Grains"/>
+      <div class="carousel-content">
+        <div class="carousel-tag">🌾 Bulk Orders</div>
+        <div class="carousel-title">Premium Grains<br/>&amp; Pulses</div>
+        <div class="carousel-sub">Basmati Rice · Lokwan Wheat · Tur Dal · Moong</div>
+        <button class="carousel-btn">Shop Grains →</button>
+      </div>
+    </div>
+
+    <!-- Slide 4 -->
+    <div class="carousel-slide" onclick="filterByCat('Spices',null)">
+      <img src="https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=1200" alt="Spices"/>
+      <div class="carousel-content">
+        <div class="carousel-tag">🌶️ Spice Route</div>
+        <div class="carousel-title">Authentic Indian<br/>Spices &amp; Masalas</div>
+        <div class="carousel-sub">Sangli Turmeric · Kolhapuri Chilli · Black Pepper</div>
+        <button class="carousel-btn">Shop Spices →</button>
+      </div>
+    </div>
+
+    <!-- Slide 5 -->
+    <div class="carousel-slide" onclick="filterByCat('Dry Fruits',null)">
+      <img src="https://images.unsplash.com/photo-1563412580-672de5e7ae55?w=1200" alt="Dry Fruits"/>
+      <div class="carousel-content">
+        <div class="carousel-tag">🥜 Premium Quality</div>
+        <div class="carousel-title">Dry Fruits &amp;<br/>Healthy Nuts</div>
+        <div class="carousel-sub">Konkan Cashews · Nashik Raisins · Almonds</div>
+        <button class="carousel-btn">Shop Dry Fruits →</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Arrows -->
+  <button class="carousel-arrow left"  onclick="carouselMove(-1)">&#8249;</button>
+  <button class="carousel-arrow right" onclick="carouselMove(1)">&#8250;</button>
+
+  <!-- Dots -->
+  <div class="carousel-dots" id="carouselDots"></div>
+</div>
       <div class="hero">
         <div class="hero-badge">🧅 Our Maharashtra Market</div>
-        <h1>महाराष्ट्राचा <em>मोफत</em><br>शेती बाजार</h1>
-        <p class="hero-sub">Nashik च्या कांद्यापासून Ratnagiri च्या आंब्यापर्यंत — थेट शेतकऱ्यांकडून खरेदी करा.</p>
+        <h1>Empowering farmers and delivering farm-fresh produce straight to your doorstep</h1>
+        <!-- <p class="hero-sub">Nashik च्या कांद्यापासून Ratnagiri च्या आंब्यापर्यंत — थेट शेतकऱ्यांकडून खरेदी करा.</p> -->
         <div class="hero-btns">
           <button class="hero-btn hero-btn-primary" onclick="goPage('products')">🛒 Shop now</button>
           <button class="hero-btn hero-btn-sec" onclick="goPage('add-product')">🌾 Sell produce</button>
@@ -169,6 +232,7 @@
         </select>
         <span class="result-count" id="prodResultCount"></span>
       </div>
+      <div id="prodFilterBar"></div>
       <div class="prod-grid" id="prodGrid"></div>
     </div>
 
@@ -332,7 +396,40 @@
       </div>
       <div class="prod-grid" id="wishlistGrid"></div>
     </div>
+    <!-- ── MESSAGES ── -->
+<div id="page-messages" class="page">
+  <div class="section-header" style="margin-bottom:20px;">
+    <div>
+      <div class="section-title">💬 Messages</div>
+      <div class="section-sub">Chat with farmers and buyers directly</div>
+    </div>
+  </div>
+  <div id="messagesContent"></div>
+</div>
 
+<!-- ── SETTINGS ── -->
+<div id="page-settings" class="page">
+  <div class="section-header" style="margin-bottom:20px;">
+    <div>
+      <div class="section-title">⚙️ Settings</div>
+      <div class="section-sub">Manage your account and preferences</div>
+    </div>
+  </div>
+  <div id="settingsContent"></div>
+</div>
+
+<!-- ── DASHBOARD ── -->
+<div id="page-dashboard" class="page">
+  <div class="section-header" style="margin-bottom:20px;">
+    <div>
+      <div class="section-title">📈 Dashboard</div>
+      <div class="section-sub">Your AgriMandi activity at a glance</div>
+    </div>
+  </div>
+  <div id="dashboardContent"></div>
+</div>
+<!-- ── CHECKOUT PAGE ── -->
+<div id="page-checkout" class="page"></div>
   </div><!-- /main-content -->
 </div><!-- /app-shell -->
 
@@ -368,6 +465,7 @@
           <div class="modal-role">
             <div class="role-option active" id="role-farmer" onclick="selectRole('farmer')"><span class="ro-emoji">👨‍🌾</span><span class="ro-name">Farmer</span></div>
             <div class="role-option" id="role-buyer" onclick="selectRole('buyer')"><span class="ro-emoji">🏪</span><span class="ro-name">Buyer / Retailer</span></div>
+            <div class="role-option" id="role-admin" onclick="selectRole('admin')"><span class="ro-emoji">🛡️</span><span class="ro-name">Admin</span></div>
           </div>
         </div>
         <div class="modal-input-group"><label class="modal-label">Password</label><input class="modal-input" id="regPass" type="password" placeholder="Min 6 characters"/></div>
@@ -378,33 +476,21 @@
   </div>
 </div>
 
+
 <!-- CHECKOUT MODAL -->
 <div class="modal-overlay" id="checkoutModal" style="display:none;" onclick="closeCheckoutOutside(event)">
-  <div class="modal-box" style="width:520px;" onclick="event.stopPropagation()">
+  <div class="modal-box" style="width:520px;max-height:90vh;overflow-y:auto;" onclick="event.stopPropagation()">
     <button class="modal-close" onclick="closeCheckout()">✕</button>
-    <div class="modal-title" style="text-align:left;font-size:1.1rem;margin-bottom:4px;">📦 Complete Your Order</div>
-    <div class="modal-sub" style="text-align:left;margin-bottom:0;">Fill in delivery details</div>
-    <div class="checkout-form">
-      <div class="modal-input-group"><label class="modal-label">Full Name</label><input class="modal-input" id="co_name" placeholder="Delivery name"/></div>
-      <div class="modal-input-group"><label class="modal-label">Phone</label><input class="modal-input" id="co_phone" placeholder="+91 ..."/></div>
-      <div class="modal-input-group" style="grid-column:1/-1"><label class="modal-label">Full Address</label><input class="modal-input" id="co_addr" placeholder="House no, street, area..."/></div>
-      <div class="modal-input-group"><label class="modal-label">City</label><input class="modal-input" id="co_city" placeholder="City"/></div>
-      <div class="modal-input-group"><label class="modal-label">PIN Code</label><input class="modal-input" id="co_pin" placeholder="400001"/></div>
-      <div class="modal-input-group" style="grid-column:1/-1"><label class="modal-label">Payment Mode</label>
-        <select class="modal-input" id="co_payment">
-          <option>Cash on Delivery</option><option>UPI (pay on app)</option><option>Bank Transfer</option>
-        </select>
-      </div>
-    </div>
-    <button class="modal-submit" style="width:100%;margin-top:16px;" onclick="confirmOrder()">✅ Place Order</button>
+    <div id="checkoutModalBody"></div>
   </div>
 </div>
 
 <!-- TOAST -->
 <div id="toast"></div>
 
-<script src="script.js" defer></script>
+<script src="script.js?v=2" defer></script>
 <script src="api.js"></script>
 <script src="main.js"></script>
+<script src="improvements.js"></script>
 </body>
 </html>

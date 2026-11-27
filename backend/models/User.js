@@ -30,8 +30,13 @@ const UserSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ['farmer', 'buyer', 'admin'],
-      default: 'buyer',
+      enum: ['admin', 'seller', 'customer', 'farmer', 'buyer'],
+      default: 'customer',
+    },
+    seller_status: {
+      type: String,
+      enum: ['pending', 'approved', 'rejected'],
+      default: 'approved',
     },
     // Farmer-specific fields
     farmDetails: {
@@ -61,6 +66,11 @@ const UserSchema = new mongoose.Schema(
 
 // Hash password before saving
 UserSchema.pre('save', async function (next) {
+  if (this.role === 'farmer') this.role = 'seller';
+  if (this.role === 'buyer') this.role = 'customer';
+  if (this.role === 'seller' && !this.seller_status) this.seller_status = 'pending';
+  if (this.role === 'customer') this.seller_status = 'approved';
+  if (this.role === 'admin') this.seller_status = 'approved';
   if (!this.isModified('password')) return next();
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);

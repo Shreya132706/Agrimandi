@@ -16,7 +16,19 @@ const sendTokenResponse = (user, statusCode, res) => {
 exports.register = async (req, res, next) => {
   try {
     const { name, email, phone, password, role, farmDetails, businessName, address } = req.body;
-    const user = await User.create({ name, email, phone, password, role, farmDetails, businessName, address });
+    const normalizedRole = role === 'farmer' ? 'seller' : role === 'buyer' ? 'customer' : role;
+    const seller_status = normalizedRole === 'seller' ? 'pending' : 'approved';
+    const user = await User.create({
+      name,
+      email,
+      phone,
+      password,
+      role: normalizedRole || 'customer',
+      seller_status,
+      farmDetails,
+      businessName,
+      address,
+    });
     sendTokenResponse(user, 201, res);
   } catch (err) {
     next(err);
@@ -38,6 +50,13 @@ exports.login = async (req, res, next) => {
 
     if (!user.isActive)
       return res.status(403).json({ success: false, message: 'Account is deactivated' });
+
+    if ((user.role === 'seller' || user.role === 'farmer') && user.seller_status !== 'approved') {
+      return res.status(403).json({
+        success: false,
+        message: `Seller account is ${user.seller_status}. Please wait for admin approval.`,
+      });
+    }
 
     sendTokenResponse(user, 200, res);
   } catch (err) {

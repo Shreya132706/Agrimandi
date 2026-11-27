@@ -27,7 +27,7 @@ exports.placeOrder = async (req, res, next) => {
 
       orderItems.push({
         product: product._id,
-        farmer: product.farmer,
+        farmer: product.seller_id || product.farmer,
         productName: product.name,
         quantity: item.quantity,
         unit: product.unit,
@@ -44,12 +44,15 @@ exports.placeOrder = async (req, res, next) => {
     const totalAmount = subtotal + platformFee + transportCharge;
 
     const order = await Order.create({
+      customer_id: req.user.id,
       buyer: req.user.id,
       items: orderItems,
+      products: orderItems,
       subtotal,
       platformFee,
       transportCharge,
       totalAmount,
+      total: totalAmount,
       deliveryAddress,
       deliveryType,
       paymentMethod,
@@ -180,7 +183,7 @@ exports.cancelOrder = async (req, res, next) => {
 exports.getFarmerOrders = async (req, res, next) => {
   try {
     const { status, page = 1, limit = 10 } = req.query;
-    const query = { 'items.farmer': req.user.id };
+    const query = { $or: [{ 'items.farmer': req.user.id }, { 'products.farmer': req.user.id }] };
     if (status) query.status = status;
 
     const orders = await Order.find(query)

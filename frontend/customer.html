@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Dashboard</title>
+  <style>
+    body { font-family: Inter, Roboto, Arial, sans-serif; margin:0; background:#f8fafc; }
+    .top { display:flex; justify-content:space-between; align-items:center; padding:14px 18px; background:#1e3a8a; color:#fff; }
+    .wrap { max-width:1050px; margin:16px auto; padding:0 14px; }
+    .card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:14px; margin-bottom:12px; }
+    .row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #f1f5f9; }
+    button { border:none; border-radius:8px; padding:8px 10px; cursor:pointer; font-weight:600; }
+    .ok { background:#1e3a8a; color:#fff; } .warn { background:#166534; color:#fff; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <strong>Customer Dashboard</strong>
+    <button onclick="logout()">Logout</button>
+  </div>
+  <div class="wrap">
+    <div class="card"><h3>Browse Products</h3><div id="products">Loading...</div></div>
+    <div class="card"><h3>Cart</h3><div id="cart">Loading...</div></div>
+    <div class="card"><h3>Order History</h3><div id="orders">Loading...</div></div>
+  </div>
+  <script src="rbac.js"></script>
+  <script>
+    requireRole('customer');
+
+    async function loadProducts() {
+      const res = await fetch(`${API_BASE}/products`);
+      const data = await res.json();
+      document.getElementById('products').innerHTML = data.success
+        ? data.products.map(p => `<div class="row"><span>${p.name} - ₹${p.pricePerUnit}</span><button class="ok" onclick="addToCart('${p._id}')">Add to Cart</button></div>`).join('')
+        : 'Failed to load products';
+    }
+
+    async function addToCart(productId) {
+      await fetch(`${API_BASE}/cart/add`, {
+        method:'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ productId, quantity: 1 })
+      });
+      loadCart();
+    }
+
+    async function loadCart() {
+      const res = await fetch(`${API_BASE}/cart`, { headers: authHeaders() });
+      const data = await res.json();
+      if (!data.success) return document.getElementById('cart').textContent = 'Failed';
+      const items = data.cart.items || [];
+      document.getElementById('cart').innerHTML = (items.map(i => `<div class="row"><span>${i.product?.name || 'Product'} x ${i.quantity}</span></div>`).join('') || 'Cart empty') +
+        `<div style="margin-top:10px;"><button class="warn" onclick="placeOrder()">Place Order</button></div>`;
+    }
+
+    async function placeOrder() {
+      const cartRes = await fetch(`${API_BASE}/cart`, { headers: authHeaders() });
+      const cartData = await cartRes.json();
+      const items = (cartData.cart?.items || []).map(i => ({ product: i.product._id, quantity: i.quantity }));
+      if (!items.length) return;
+      const body = {
+        items,
+        deliveryAddress: { name: 'Customer', phone: '9999999999', street: 'Street', city: 'Nashik', state: 'Maharashtra', pincode: '422001' },
+        deliveryType: 'home_delivery',
+        paymentMethod: 'cod'
+      };
+      await fetch(`${API_BASE}/orders`, {
+        method:'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify(body)
+      });
+      loadOrders(); loadCart();
+    }
+
+    async function loadOrders() {
+      const res = await fetch(`${API_BASE}/orders/my-orders`, { headers: authHeaders() });
+      const data = await res.json();
+      document.getElementById('orders').innerHTML = data.success
+        ? (data.orders.map(o => `<div class="row"><span>${o.orderNumber || o._id} - ${o.status}</span><span>₹${o.totalAmount}</span></div>`).join('') || 'No orders')
+        : 'Failed to load orders';
+    }
+
+    loadProducts(); loadCart(); loadOrders();
+  </script>
+</body>
+</html>
